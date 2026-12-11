@@ -68,6 +68,9 @@ namespace cee::log {
 			return details::ToLevel(m_FlushLevel.load(std::memory_order_relaxed));
 		}
 
+		void AddSink(SinkRef sink) { m_Dispatcher->AddSink(sink); }
+		void RemoveSink(SinkRef sink) { m_Dispatcher->RemoveSink(sink); }
+
 		template<typename T>
 		requires std::is_convertible_v<const T &, StringView>
 		void Log(SourceLocation loc, enum Level level, const T &msg) {

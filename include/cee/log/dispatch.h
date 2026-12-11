@@ -21,6 +21,7 @@
 
 #include <cee/log/sinks/baseSink.h>
 
+#include <algorithm>
 #include <mutex>
 
 namespace cee::log {
@@ -46,6 +47,18 @@ namespace cee::log {
 		Dispatcher &operator=(const Dispatcher &other) = delete;
 		Dispatcher(Dispatcher &&other) = delete;
 		Dispatcher &operator=(Dispatcher &&other) = delete;
+
+		void AddSink(SinkRef sink) {
+			std::lock_guard lock(m_Mutex);
+			m_Sinks.emplace_back(sink);
+		}
+
+		void RemoveSink(SinkRef sink) {
+			std::lock_guard lock(m_Mutex);
+			auto it = std::find(m_Sinks.begin(), m_Sinks.end(), sink);
+			if (it != m_Sinks.end())
+				m_Sinks.erase(it);
+		}
 
 		void Log(const MessageView &msg) {
 			std::lock_guard lock(m_Mutex);
