@@ -1,5 +1,6 @@
 # ceeCore
 A collection of common components to be used among C++ applications.
+### SUBJECT TO FREQUENT BREAKING CHANGES AS THIS IS EARLY IN DEVELOPMENT
 
 ## Features
 - Containers

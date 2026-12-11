@@ -58,9 +58,11 @@ namespace cee::log {
 		 : fileName(file), lineNo(line), funcName(func)
 		{ }
 
+#if CEE_LOG_USE_SRC_LOCATION
 		constexpr SourceLocation(const std::source_location &loc)
 		 : fileName(loc.file_name()), lineNo(loc.line()), funcName(loc.function_name())
 		{ }
+#endif
 
 		const char *fileName;
 		int lineNo;

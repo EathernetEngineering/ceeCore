@@ -72,6 +72,7 @@ namespace cee::core {
 	inline size_t ThreadID() noexcept {
 		static thread_local size_t id = details::GetThreadID();
 		return id;
+		// return details::GetThreadID();
 	}
 }
 

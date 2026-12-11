@@ -39,7 +39,14 @@ if (CEE_USE_TRACY)
 	add_compile_definitions(CEE_PROFILER_ENABLE=1)
 	set(TRACY_ENABLE ON)
 	list(APPEND CEE_CORE_LIBRARIES Tracy::TracyClient)
-endif()
+endif ()
+
+if (CEE_ENABLE_ASSERTIONS)
+	add_compile_definitions(CEE_ENABLE_ASSERTIONS=1)
+	if (CEE_ENABLE_ASSERTIONS_RAISE)
+		add_compile_definitions(CEE_ENABLE_ASSERTIONS_RAISE=1)
+	endif ()
+endif ()
 
 find_package(PkgConfig REQUIRED)
 

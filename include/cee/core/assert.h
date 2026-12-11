@@ -22,8 +22,9 @@
 #include <cee/core/config.h>
 
 #if CEE_ENABLE_ASSERTIONS
-	#include <spdlog/spdlog.h>
+	#include <cstdio>
 	#include <filesystem>
+	#include <format>
 #endif
 #if CEE_ENABLE_ASSERTIONS_RAISE
 	#include <csignal>
@@ -53,19 +54,18 @@
 #if CEE_ENABLE_ASSERTIONS
 	#define CEE_ASSERT_IMPL_0(cond) do { \
 		if (!(cond)) { \
-			spdlog::critical("Assertion {} Failed: {}:{}", #cond, \
-					 std::filesystem::path(__FILE__).filename().string(), \
-					 __LINE__); \
-			CEE_DEBUG_BREAK(); \
+			std::fputs(std::format("Assertion {} Failed: {}:{}", #cond, \
+					 std::filesystem::path(__FILE__).filename().c_str(), \
+					 __LINE__).c_str(), stdout); \
 		} \
 	} while (0)
+
 	#define CEE_ASSERT_IMPL_1(cond, ...) do { \
 		if (!(cond)) { \
-			spdlog::critical("Assertion {} Failed: {}:{}", #cond, \
-					 std::filesystem::path(__FILE__).filename().string(), \
-					 __LINE__); \
-			spdlog::critical(__VA_ARGS__); \
-			CEE_DEBUG_BREAK(); \
+			std::fputs(std::format("Assertion {} Failed: {}:{}", #cond, \
+					 std::filesystem::path(__FILE__).filename().c_str(), \
+					 __LINE__).c_str(), stdout); \
+			std::fputs(std::format(__VA_ARGS__).c_str(), stdout); \
 		} \
 	} while (0)
 #else
@@ -73,8 +73,31 @@
 	#define CEE_ASSERT_IMPL_1(...) ((void)(0))
 #endif
 
+#define CEE_VERIFY_IMPL_0(cond) do { \
+	if (!(cond))  \
+		std::fputs(std::format("Assertion {} Failed: {}:{}\n", #cond, \
+				 std::filesystem::path(__FILE__).filename().c_str(), \
+				 __LINE__).c_str(), stderr); \
+		CEE_DEBUG_BREAK(); \
+	} \
+} while (0)
+
+#define CEE_VERIFY_IMPL_1(cond, ...) do { \
+	if (!(cond)) { \
+		std::fputs(std::format("Assertion {} Failed: {}:{}\n", #cond, \
+				 std::filesystem::path(__FILE__).filename().c_str(), \
+				 __LINE__).c_str(), stderr); \
+		std::fputs(std::format(__VA_ARGS__).c_str(), stderr); \
+		std::fputc('\n', stderr); \
+		CEE_DEBUG_BREAK(); \
+	} \
+} while (0)
+
 #define CEE_ASSERT(cond, ...) \
 	COMPOSE_MACRO(CEE_ASSERT_IMPL_, HAS_ARGS(__VA_ARGS__))((cond) __VA_OPT__(, ) __VA_ARGS__)
+
+#define CEE_VERIFY(cond, ...) \
+	COMPOSE_MACRO(CEE_VERIFY_IMPL_, HAS_ARGS(__VA_ARGS__))((cond) __VA_OPT__(, ) __VA_ARGS__)
 
 #endif
 

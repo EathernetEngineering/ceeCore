@@ -72,6 +72,21 @@ namespace cee::log::sinks {
 	}
 
 	template<typename Mutex>
+	ColorConsoleSink<Mutex>::ColorConsoleSink(FILE *file)
+	 : details::BaseSink<Mutex>(), m_OutputFile(file) {
+	}
+
+	template<typename Mutex>
+	ColorConsoleSink<Mutex>::ColorConsoleSink(FILE *file, Level level)
+	 : details::BaseSink<Mutex>(level), m_OutputFile(file) {
+	}
+
+	template<typename Mutex>
+	ColorConsoleSink<Mutex>::ColorConsoleSink(FILE *file, const std::string &pattern)
+	 : details::BaseSink<Mutex>(pattern), m_OutputFile(file) {
+	}
+
+	template<typename Mutex>
 	ColorConsoleSink<Mutex>::ColorConsoleSink(FILE *file, Level level, const std::string &pattern)
 	 : details::BaseSink<Mutex>(level, pattern), m_OutputFile(file) {
 	}
