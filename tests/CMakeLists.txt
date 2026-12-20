@@ -20,6 +20,7 @@ add_executable(test_core
 	core_hash.cpp
 	core_log_fmt.cpp
 	core_ringbuffer.cpp
+	core_static_string.cpp
 	sinks/baseSink.cpp
 	sinks/callbackSink.cpp
 	sinks/consoleSink.cpp

@@ -35,17 +35,12 @@ option(CEE_CORE_INSTALL "Install ceeCore" OFF)
 
 include(cmake/deps.cmake)
 
+list(APPEND CEE_CORE_DEFINES)
+
 if (CEE_USE_TRACY)
-	add_compile_definitions(CEE_PROFILER_ENABLE=1)
+	list(APPEND CEE_CORE_DEFINES CEE_PROFILER_ENABLE=1)
 	set(TRACY_ENABLE ON)
 	list(APPEND CEE_CORE_LIBRARIES Tracy::TracyClient)
-endif ()
-
-if (CEE_ENABLE_ASSERTIONS)
-	add_compile_definitions(CEE_ENABLE_ASSERTIONS=1)
-	if (CEE_ENABLE_ASSERTIONS_RAISE)
-		add_compile_definitions(CEE_ENABLE_ASSERTIONS_RAISE=1)
-	endif ()
 endif ()
 
 find_package(PkgConfig REQUIRED)
@@ -58,6 +53,7 @@ list(APPEND CEE_CORE_PRIVATE_INCLUDEDIRS /usr/include ${CMAKE_CURRENT_SOURCE_DIR
 list(APPEND CEE_CORE_LIBRARIES fmt::fmt)
 
 list(APPEND CEE_CORE_SOURCES
+	${CMAKE_CURRENT_SOURCE_DIR}/assert.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/baseSink.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/callbackSink.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/consoleSink.cpp
@@ -79,6 +75,7 @@ target_include_directories(ceeCore PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
 	$<INSTALL_INTERFACE:include>)
 target_link_libraries(ceeCore INTERFACE ${CEE_CORE_LIBRARIES})
+target_compile_definitions(ceeCore PUBLIC ${CEE_CORE_DEFINES})
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 		target_compile_options(ceeCore PRIVATE -Wall -Wextra -Wno-unused-parameter)
@@ -104,6 +101,7 @@ target_sources(ceeCore INTERFACE FILE_SET HEADERS
 		${CMAKE_CURRENT_SOURCE_DIR}/include/cee/core/hash.h
 		${CMAKE_CURRENT_SOURCE_DIR}/include/cee/core/profiler.h
 		${CMAKE_CURRENT_SOURCE_DIR}/include/cee/core/ringbuffer.h
+		${CMAKE_CURRENT_SOURCE_DIR}/include/cee/core/staticString.h
 		${CMAKE_CURRENT_SOURCE_DIR}/include/cee/core/util.h
 		${CMAKE_CURRENT_SOURCE_DIR}/include/cee/log/dispatch.h
 		${CMAKE_CURRENT_SOURCE_DIR}/include/cee/log/formatter.h

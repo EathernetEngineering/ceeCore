@@ -21,8 +21,9 @@
 
 #include <cee/core/except.h>
 
+#include <fmt/std.h>
+
 #include <atomic>
-#include <string_view>
 
 namespace cee::log {
 	enum class Level : int {
@@ -35,32 +36,43 @@ namespace cee::log {
 		Disabled = 6
 	};
 
-	constexpr std::string_view LevelName(Level level) {
-		using namespace std::string_view_literals;
-
+	constexpr fmt::string_view LevelName(Level level) {
 		switch (level) {
 			case Level::Trace:
-				return "trace"sv;
+				return "trace";
+
 			case Level::Debug:
-				return "debug"sv;
+				return "debug";
+
 			case Level::Info:
-				return "info"sv;
+				return "info";
+
 			case Level::Warning:
-				return "warning"sv;
+				return "warning";
+
 			case Level::Error:
-				return "error"sv;
+				return "error";
+
 			case Level::Critical:
-				return "critical"sv;
+				return "critical";
+
 			case Level::Disabled:
-				return ""sv;
+				return "disabled";
+
+			default:
+				throw core::InvalidParameter("level not a valid value");
 		}
-		throw core::InvalidParameter("level not a valid value");
 	}
 
 	namespace details {
 		using AtomicLevel = std::atomic<int>;
-		constexpr auto ToAtomicLevel(Level level) { return static_cast<AtomicLevel::value_type>(level); }
-		constexpr auto ToLevel(AtomicLevel::value_type level) { return static_cast<Level>(level); }
+		constexpr AtomicLevel::value_type ToAtomicLevel(Level level) {
+			return static_cast<AtomicLevel::value_type>(level);
+		}
+
+		constexpr Level ToLevel(AtomicLevel::value_type level) {
+			return static_cast<Level>(level);
+		}
 	}
 }
 

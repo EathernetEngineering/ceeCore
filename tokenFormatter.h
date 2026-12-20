@@ -31,8 +31,7 @@ namespace cee::log {
 		void AddChar(char ch) { m_Str += ch; }
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
 			(void)msg;
-			auto *data = m_Str.data();
-			buf.append(data, data + m_Str.size());
+			buf.append(m_Str);
 		}
 
 	private:
@@ -58,7 +57,7 @@ namespace cee::log {
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
 			std::string_view funcName(msg.sourceLoc.funcName);
-			buf.append(funcName.data(), funcName.data() + funcName.size());
+			buf.append(funcName);
 		}
 	};
 
@@ -68,7 +67,7 @@ namespace cee::log {
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
 			fmt::format_int lineNum(msg.sourceLoc.lineNo);
-			buf.append(lineNum.data(), lineNum.data() + lineNum.size());
+			buf.append(lineNum);
 		}
 	};
 
@@ -80,15 +79,17 @@ namespace cee::log {
 			std::string_view fileName(msg.sourceLoc.fileName);
 			std::string_view funcName(msg.sourceLoc.funcName);
 			fmt::format_int lineNum(msg.sourceLoc.lineNo);
+
 			std::size_t len = buf.size() + fileName.size() +
 				funcName.size() + lineNum.size() + 3;
 			buf.reserve(len);
-			buf.append(fileName.data(), fileName.data() + fileName.size());
+
+			buf.append(fileName);
 			buf.push_back(':');
-			buf.append(lineNum.data(), lineNum.data() + lineNum.size());
+			buf.append(lineNum);
 			buf.push_back(':');
 			buf.push_back(' ');
-			buf.append(funcName.data(), funcName.data() + funcName.size());
+			buf.append(funcName);
 		}
 	};
 
@@ -97,8 +98,8 @@ namespace cee::log {
 		FileNameFullFormatter() = default;
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
-			std::string_view fileName(msg.sourceLoc.fileName);
-			buf.append(fileName.data(), fileName.data() + fileName.size());
+			const std::string_view fileName(msg.sourceLoc.fileName);
+			buf.append(fileName);
 		}
 	};
 
@@ -107,18 +108,18 @@ namespace cee::log {
 		FileNameShortFormatter() = default;
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
-			std::string_view fileName(msg.sourceLoc.fileName);
-			std::string_view::iterator substrBegin, substrEnd;
+			const std::string_view fileName(msg.sourceLoc.fileName);
+			std::string_view substr = fileName;
 
-			auto it = std::find(fileName.rbegin(), fileName.rend(), '/');
-			if (it != fileName.rend()) {
-				substrBegin = it.base();
-			} else {
-				substrBegin = fileName.begin();
+			// Ignore the final character, trailing slashes shouldn't be printed
+			for (auto it = fileName.rbegin() + 1; it != fileName.rend(); ++it) {
+				if (*it == '/' || *it == '\\') {
+					substr = { (it).base(), fileName.end() };
+					break;
+				}
 			}
-			substrEnd = fileName.end();
 
-			buf.append(substrBegin, substrEnd);
+			buf.append(substr);
 		}
 	};
 
@@ -127,8 +128,8 @@ namespace cee::log {
 		LevelFormatter() = default;
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
-			auto level = LevelName(msg.level);
-			buf.append(level.data(), level.data() + level.size());
+			const StringView level = LevelName(msg.level);
+			buf.append(level);
 		}
 	};
 
@@ -137,8 +138,7 @@ namespace cee::log {
 		MessageFormatter() = default;
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
-			auto *data = msg.message.data();
-			buf.append(data, data + msg.message.size());
+			buf.append(msg.message);
 		}
 	};
 
@@ -147,8 +147,7 @@ namespace cee::log {
 		NameFormatter() = default;
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
-			auto name = msg.logger;
-			buf.append(name.data(), name.data() + name.size());
+			buf.append(msg.logger);
 		}
 	};
 
@@ -158,8 +157,8 @@ namespace cee::log {
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
 			(void)msg;
-			fmt::format_int i(::getpid());
-			buf.append(i.data(), i.data() + i.size());
+			fmt::format_int PID(::getpid());
+			buf.append(PID);
 		}
 	};
 
@@ -168,8 +167,8 @@ namespace cee::log {
 		ThreadIDFormatter() = default;
 
 		void Format(const MessageView &msg, FormatterBuffer &buf) override {
-			fmt::format_int i(msg.threadID);
-			buf.append(i.data(), i.data() + i.size());
+			fmt::format_int TID(msg.threadID);
+			buf.append(TID);
 		}
 	};
 }

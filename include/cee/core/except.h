@@ -57,8 +57,10 @@ namespace core {
 
 	class SystemError : public Error {
 	public:
-		explicit SystemError(const std::string &what, int err = -1) : Error(what), m_Err(err) {}
-		explicit SystemError(const char *what, int err = -1) : Error(what), m_Err(err) {}
+		explicit SystemError(const std::string &what, int err = -1)
+		 : Error(what), m_Err(err) {}
+		explicit SystemError(const char *what, int err = -1)
+		 : Error(what), m_Err(err) {}
 		SystemError(const SystemError &other) = default;
 		SystemError &operator=(const SystemError &other) = default;
 
@@ -74,6 +76,21 @@ namespace core {
 		explicit InternalError(const char *what) : Error(what) {}
 		InternalError(const InternalError &other) = default;
 		InternalError &operator=(const InternalError &other) = default;
+	};
+
+	class AllocationError : public Error {
+	public:
+		explicit AllocationError(const std::string &what, std::size_t size)
+		 : Error(what), m_Size(size) {}
+		explicit AllocationError(const char *what, std::size_t size)
+		 : Error(what), m_Size(size) {}
+		AllocationError(const AllocationError &other) = default;
+		AllocationError &operator=(const AllocationError &other) = default;
+
+		std::size_t Size() const { return m_Size; }
+
+	private:
+		std::size_t m_Size;
 	};
 
 	class FileError : public Error {

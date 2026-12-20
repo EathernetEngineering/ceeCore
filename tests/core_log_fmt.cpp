@@ -163,8 +163,7 @@ TEST(PatternFormatter, Level) {
 		const MessageView msg{ Level::Disabled, "", "", { } };
 		fmt.Format(msg, buf);
 
-		EXPECT_TRUE(fmt::to_string(buf).empty()) <<
-			"Disabled level shouldn't output to format string";
+		EXPECT_EQ(fmt::to_string(buf), "disabled");
 	}
 }
 
@@ -216,7 +215,7 @@ TEST(PatternFormatter, ThreadID) {
 	EXPECT_EQ(fmt::to_string(buf), fmt::format("{}", ::gettid()));
 }
 
-TEST(PatternFormatter, Full) {
+TEST(PatternFormatter, AllFormatters) {
 	FormatterBuffer buf;
 	PatternFormatter fmt{ "%@ %F %f %# %! %t %p %n %l %% %v" };
 

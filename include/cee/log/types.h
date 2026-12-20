@@ -21,8 +21,8 @@
 
 #include <cee/core/config.h>
 #include <cee/core/except.h>
-#include <cee/core/util.h>
 #include <cee/log/level.h>
+#include <cee/core/util.h>
 
 #include <fmt/format.h>
 
@@ -82,13 +82,13 @@ namespace cee::log {
 		Message &operator=(const MessageView &view);
 
 		Message(const SourceLocation &loc, LogClock::time_point msgTime, Level msgLevel,
-				fmt::string_view logger, fmt::string_view msg)
+				StringView logger, StringView msg)
 		 : logger(logger.data(), logger.size()), level(msgLevel), time(msgTime),
 		   threadID(core::ThreadID()), sourceLoc(loc), message(msg.data(), msg.size())
 		{ }
 
-		Message(Level msgLevel, fmt::string_view logger,
-				fmt::string_view msg, const SourceLocation &loc)
+		Message(Level msgLevel, StringView logger,
+				StringView msg, const SourceLocation &loc)
 		 : Message(loc, LogClock::now(), msgLevel, logger, msg)
 		{ }
 
@@ -111,22 +111,22 @@ namespace cee::log {
 		MessageView &operator=(const Message &view);
 
 		MessageView(const SourceLocation &loc, LogClock::time_point msgTime, Level msgLevel,
-				fmt::string_view logger, fmt::string_view msg)
+				StringView logger, StringView msg)
 		 : logger(logger), level(msgLevel), time(msgTime),
 		   threadID(core::ThreadID()), sourceLoc(loc), message(msg) {
 		}
 
-		MessageView(Level msgLevel, fmt::string_view logger,
-				fmt::string_view msg, const SourceLocation &loc)
+		MessageView(Level msgLevel, StringView logger,
+				StringView msg, const SourceLocation &loc)
 		 : MessageView(loc, LogClock::now(), msgLevel, logger, msg) {
 		}
 
-		fmt::string_view logger;
+		StringView logger;
 		Level level{ Level::Disabled };
 		LogClock::time_point time;
 		std::size_t threadID{ 0 };
 		SourceLocation sourceLoc;
-		fmt::string_view message;	
+		StringView message;	
 	};
 
 	inline Message::Message(const MessageView &view)
@@ -153,12 +153,12 @@ namespace cee::log {
 	}
 
 	inline MessageView &MessageView::operator=(const Message &msg) {
-		logger = fmt::string_view(msg.logger.data(), msg.logger.size());
+		logger = StringView(msg.logger.data(), msg.logger.size());
 		level = msg.level;
 		time = msg.time;
 		threadID = msg.threadID;
 		sourceLoc = msg.sourceLoc;
-		message = fmt::string_view(msg.message.data(), msg.message.size());
+		message = StringView(msg.message.data(), msg.message.size());
 
 		return *this;
 	}

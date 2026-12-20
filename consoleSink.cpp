@@ -56,7 +56,7 @@ namespace cee::log::sinks {
 
 		FormatterBuffer buf;
 		this->m_Formatter.Format(msg, buf);
-		buf.append(endl.data(), endl.data() + endl.size());
+		buf.append(endl.begin(), endl.end());
 
 		int64_t result = core::details::SafeWrite(m_OutputFile, buf.data(), buf.size());
 		if (result < 0) {
@@ -127,10 +127,10 @@ namespace cee::log::sinks {
 		}
 
 		FormatterBuffer buf;
-		buf.append(color->data(), color->data() + color->size());
+		buf.append(color->begin(), color->end());
 		this->m_Formatter.Format(msg, buf);
-		buf.append(ANSI_COLOR_RESET.data(), ANSI_COLOR_RESET.data() + ANSI_COLOR_RESET.size());
-		buf.append(endl.data(), endl.data() + endl.size());
+		buf.append(ANSI_COLOR_RESET.begin(), ANSI_COLOR_RESET.end());
+		buf.append(endl.begin(), endl.end());
 
 		int64_t result = core::details::SafeWrite(m_OutputFile, buf.data(), buf.size());
 		if (result < 0) {
